@@ -9,7 +9,11 @@ that shorter clip.
 Without voice conditioning, each generate() call samples its own random
 speaker, so per-sentence generation produced a different voice (and
 different audio quality) per line. To keep one consistent voice and quality
-throughout, every chunk is cloned from the same reference speaker audio.
+throughout, every chunk is cloned from a reference audio. The bundled
+VoxCPM/examples/reference_speaker.wav turned out to have an unusually high
+pitch and produced a fast, "Donald Duck"-like clone, so instead every chunk
+is cloned from hebrew_test.py's own output, whose tonality, speed, and
+delivery were already good.
 """
 
 import os
@@ -21,7 +25,7 @@ from voxcpm import VoxCPM
 
 MODEL_DIR = os.path.join(os.path.dirname(__file__), "pretrained_models", "VoxCPM2")
 OUTPUT_PATH = os.path.join(os.path.dirname(__file__), "output", "hebrew_test_long.wav")
-REFERENCE_WAV = os.path.join(os.path.dirname(__file__), "VoxCPM", "examples", "reference_speaker.wav")
+REFERENCE_WAV = os.path.join(os.path.dirname(__file__), "output", "hebrew_test.wav")
 
 LINE_PAUSE_SEC = 0.35
 PARAGRAPH_PAUSE_SEC = 0.7
