@@ -5,6 +5,11 @@ together with silence gaps. VoxCPM2's autoregressive decoder speeds up its
 speaking rate on long single-shot generations; keeping each generation call
 short (similar in length to hebrew_test.py) keeps the pacing consistent with
 that shorter clip.
+
+Without voice conditioning, each generate() call samples its own random
+speaker, so per-sentence generation produced a different voice (and
+different audio quality) per line. To keep one consistent voice and quality
+throughout, every chunk is cloned from the same reference speaker audio.
 """
 
 import os
@@ -16,6 +21,7 @@ from voxcpm import VoxCPM
 
 MODEL_DIR = os.path.join(os.path.dirname(__file__), "pretrained_models", "VoxCPM2")
 OUTPUT_PATH = os.path.join(os.path.dirname(__file__), "output", "hebrew_test_long.wav")
+REFERENCE_WAV = os.path.join(os.path.dirname(__file__), "VoxCPM", "examples", "reference_speaker.wav")
 
 LINE_PAUSE_SEC = 0.35
 PARAGRAPH_PAUSE_SEC = 0.7
@@ -80,6 +86,7 @@ def main():
                 chunks.append(line_gap)
             wav = model.generate(
                 text=line,
+                reference_wav_path=REFERENCE_WAV,
                 cfg_value=2.0,
                 inference_timesteps=10,
                 seed=seed,
